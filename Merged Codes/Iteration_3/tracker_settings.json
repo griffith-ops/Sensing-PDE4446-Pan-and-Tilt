@@ -1,0 +1,42 @@
+{
+  "last_object": "Random",
+  "objects": {
+    "Orange Ball": {
+      "hsv_low": [
+        0,
+        0,
+        221
+      ],
+      "hsv_high": [
+        34,
+        81,
+        255
+      ],
+      "min_area": 8000,
+      "gain": 10,
+      "deadzone": 5
+    },
+    "Soccer Ball": {
+      "hough_param2": 40,
+      "min_pentagons": 1,
+      "corner_tolerance": 4,
+      "gain": 15,
+      "deadzone": 5
+    },
+    "Random": {
+      "hsv_low": [
+        4,
+        26,
+        168
+      ],
+      "hsv_high": [
+        30,
+        163,
+        255
+      ],
+      "min_area": 8000,
+      "gain": 10,
+      "deadzone": 5
+    }
+  }
+}
