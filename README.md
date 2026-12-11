@@ -263,7 +263,6 @@ python3 plot_log.py logs/NAME.csv --save plot.png  # save the plots
 
 - Recording `Merged Codes/Iteration_10/recordings/rec_20261210_101440.mp4` (with its `.times.txt`) and the log `Merged Codes/Iteration_10/logs/log_20261210_101410.csv`.
 - The CSV logs from my later testing, kept in `Merged Codes/Iteration_12/logs/`.
-- **[FILL IN, only if you did it: a replay of a recording with `--video`, and the plot or statistics it produced.]**
 
 ---
 
@@ -271,7 +270,7 @@ python3 plot_log.py logs/NAME.csv --save plot.png  # save the plots
 
 ### How they were obtained
 
-Each measurement comes from a CSV log written by the program itself (`l` key), processed with `plot_log.py`. The lab results come from two logging sessions on 10 December 2026 (`log_20261210_195613.csv` and `log_20261210_200403.csv`), recorded with the **lab rig connected** under the default lab ceiling lighting, with the object held and moved by hand. The two sessions are pooled per object (Orange Ball 2,524 frames, Soccer Ball 1,674 frames, banana 14,129 frames). **[FILL IN: how fast the object was moved, for example slow or normal hand speed.]**
+Each measurement comes from a CSV log written by the program itself (`l` key), processed with `plot_log.py`. The lab results come from two logging sessions on 10 December 2026 (`log_20261210_195613.csv` and `log_20261210_200403.csv`), recorded with the **lab rig connected** under the default lab ceiling lighting, with the object held and moved by hand. The two sessions are pooled per object (Orange Ball 2,524 frames, Soccer Ball 1,674 frames, banana 14,129 frames). The object was moved at normal hand speed at first. Later in the sessions I deliberately moved it fast to check whether the Kalman filter was estimating its position.
 
 - **Centring error:** the distance of the detected object from the frame centre, in pixels and as -1..+1 per axis, on frames where the object was seen.
 - **Frame rate:** frames per second, measured per frame from the real clock.
@@ -304,9 +303,9 @@ The shape detector costs about twice the processing time of the colour detector 
 
 **Frames bridged.** In the same log, when the detector and CamShift found nothing, the Kalman prediction carried the rig through **150 frames** for the Orange Ball (12.9% of its frames) and **100 frames** for the Soccer Ball (11.4%), instead of the rig stopping.
 
-**Smoothing.** **[FILL IN: after you decide the final filter settings, give the jitter of the raw detections against the filtered estimate, and a plot from `plot_log.py` (third panel: red dots = raw detections, blue line = Kalman estimate, orange = bridged frames).]**
+**Smoothing.** `plot_log.py` compares how much the raw detections and the Kalman estimate move from one frame to the next (third panel of its plot: red dots = raw detections, blue line = Kalman estimate, orange = bridged frames). In my logs the estimate moved **112 to 120% as much as the raw detection** (lab log `log_20261210_200403.csv`: Orange Ball 112%, Soccer Ball 115%, banana 114%; home log `log_20261211_232058.csv`: Orange Ball 117%, Soccer Ball 116%, banana 120%). So with OpenCV's default noise settings the filter **does not smooth the position**; this measure also includes real hand movement, so it is a rough indicator only. Where the filter helps is the bridging above: in the home log it carried the rig through 2 (Orange Ball), 57 (Soccer Ball) and 73 (banana) frames in which nothing was detected. A simulation on my logged detections (not a test with the rig) suggested that smaller process noise and larger measurement noise would reduce the jitter for the Soccer Ball to roughly 60 to 65% of the raw value, but I did not apply this to the final settings; see [Known limitations](#known-limitations).
 
-**Delay compensation.** The filter's output is the position one frame ahead, which offsets part of the camera-to-command delay. **[FILL IN: any measurement or observation you have.]**
+**Delay compensation.** The filter's output is the position one frame ahead, which at about 23 frames per second is roughly 43 ms and offsets part of the camera-to-command delay. I did not measure the benefit separately. The measured processing latency is 5 to 22 ms (see the table above); the camera's own delay and the servo movement time are not included in that figure and were not measured.
 
 ---
 
@@ -358,8 +357,6 @@ No pre-trained or learned models are used.
 
 ## Repository layout and git history
 
-**[FILL IN: update this to match your final layout.]**
-
 ```
 README.md                         this file
 TIMELINE.md                       when each file was last saved
@@ -367,49 +364,46 @@ Given Programs & Materials/       the coursework brief
 Color_Tracking/  Shape_Detection/ early single-object experiments (Iteration_1 ...)
     Color_Tracking/Iteration_2/Calibrated Pan Tilt controller.ino   Arduino sketch for the home-built rig
     Color_Tracking/Iteration_1/pan_tilt_calibrated.ino              early experiment (Arduino-side tracking), not used in the final design
-Merged Codes/Iteration_1 ... 12/  the combined tracker, one folder per version
+Merged Codes/                     the combined tracker, one folder per version:
+    Iteration_1 (2 Toggles), Iteration_2 (3 Toggles), Iteration_3 ... Iteration_12
     Iteration_12/pan_tilt_tracker_v12.py   the final program
     Iteration_12/plot_log.py               log statistics and plots
     Iteration_12/logs/                     measurement logs
 ```
 
-**Development history.** The project went through these main stages (see `TIMELINE.md` for dates; **[FILL IN: check the iteration numbers against your folders]**):
+**Development history.** The project went through these main stages (see `TIMELINE.md` for dates):
 
 1. Single-object trackers: colour tracking, then adding a Kalman filter, then circle detection (`Color_Tracking/`); and soccer-ball shape detection (`Shape_Detection/`).
-2. Merged tracker with switchable objects and a slider UI (`Merged Codes/Iteration_1 to 3`).
-3. Remembered settings, recording, replay, logging and the info overlay (Iteration 3 to 5).
-4. CamShift added as an appearance tracker alongside the Kalman filter.
-5. Pan and tilt invert switches (Iteration 6 to 9).
-6. Prediction when the object leaves the frame, return to centre, Kalman arrow, and the rig disable switch (Iteration 10 to 12).
+2. Merged tracker with switchable objects and a slider UI (`Merged Codes/Iteration_1 (2 Toggles)` and `Iteration_2 (3 Toggles)`).
+3. Recording, replay and CSV logging added (Iteration 3 and 4).
+4. CamShift added as an appearance tracker alongside the Kalman filter (Iteration 5).
+5. Direction-inversion experiments (Iteration 6 and 7), then the pan and tilt invert switches and the prediction when the object leaves the frame, with return to centre (Iteration 8 and 9).
+6. Iteration 10 to 12: the final tracker, with the Kalman prediction arrow (Iteration 11) and the rig disable switch (Iteration 12).
 
-**Git workflow.** Development is on the `main` branch. The branch `backup-before-history` is a local safety copy that I made before rebuilding the commit history, so the original files could be restored if the rebuild went wrong. The earlier commit history was rebuilt from file modification times on 2026-12-10, as explained in `TIMELINE.md`, so those commit dates show when each file was last saved, not when I started working on it. The final documentation changes were made on a separate branch and merged into `main`: **[FILL IN: the branch name and what it contained, after you do the steps below, or delete this sentence]**.
+**Git workflow.** Development is on the `main` branch. The branch `backup-before-history` is a local safety copy that I made before rebuilding the commit history, so the original files could be restored if the rebuild went wrong. The earlier commit history was rebuilt from file modification times on 2026-12-10, as explained in `TIMELINE.md`, so those commit dates show when each file was last saved, not when I started working on it.
 
 ---
 
 ## Known limitations
 
-- **The rig's `OK` replies are read and discarded.** They are not yet used for flow control; the program relies on the 0.04 s send interval instead. **[UPDATE if you add acknowledgement handling.]**
+- **The rig's `OK` replies are read and discarded.** They are not yet used for flow control; the program relies on the 0.04 s send interval instead.
 - **Single-file program.** All code is in one file with clearly separated sections, not separate modules.
 - **Frame rate** is about 22 to 24 fps on the development computer, limited by the camera and processing, and the shape detector is the slowest part.
 - **CamShift is weakest on the soccer ball** (white and black), where the appearance histogram is less distinctive. It can be switched off per object (`k`).
 - **Colour detection depends on lighting.** The HSV range for each object needs re-tuning if the lighting changes.
 - **Replays cannot measure closed-loop centring error**, because the camera does not move in a replay. Those numbers come from live runs with the rig connected.
-- The Kalman filter uses OpenCV's default noise settings. **[UPDATE if you tune them.]**
-- **[FILL IN: anything else you found.]**
+- The Kalman filter uses OpenCV's default noise settings.
 
 ---
 
 ## AI assistance declaration
 
-**[EDIT this to match exactly what you did.]**
+I used Claude (an AI assistant from Anthropic) as a development tool throughout this project, working iteratively: I set the requirements, tested each version on the lab rig and the home-built rig, reported what happened, and asked for changes. Claude helped with:
 
-I used Claude (an AI assistant from Anthropic) during this project. It helped with:
+- **Code:** designing and writing the Python program (the merged tracker, the CamShift and Kalman parts, the control loop, the user interface, and the record, replay and logging tools). Features I asked for during testing, such as the pan and tilt invert switches, prediction and return to centre when the object leaves the frame, the Kalman prediction arrow, the rig disable switch, and the coloured on-screen title, were implemented with its help.
+- **Debugging and explanation:** finding faults from my test results and explaining OpenCV, Kalman filter and CamShift concepts.
+- **Analysis:** writing the log analysis script (`plot_log.py`) and pooling the two lab logs with it for the results table.
+- **Review and documentation:** reviewing the repository, drafting this README from my notes, logs and answers, and editing the video thumbnail image.
+- **Automated checks:** Claude also wrote and ran checks on synthetic video with a fake serial port. These ran in its own workspace and are **not included** in this repository. They did not involve either real rig.
 
-- designing and writing the Python code (the merged tracker, the CamShift and Kalman parts, the control loop, the user interface, and the record, replay and logging tools);
-- debugging, and explaining OpenCV, Kalman filter and CamShift concepts;
-- writing the log analysis script (`plot_log.py`);
-- reviewing the repository, and drafting this README.
-
-Claude also wrote and ran automated checks on synthetic video with a fake serial port during development; these are **[FILL IN: included in the repository / not included]**.
-
-My own work: building and wiring the home rig, all testing and tuning on the lab and home rigs, choosing the objects and the approach, recording the measurements and videos, and checking that everything behaves as described here. **[FILL IN: add anything else.]**
+**My own work:** choosing the objects and the approach; building and wiring the home rig, including the 3D printed frame; all testing and tuning on the lab and home rigs; recording the measurements and the demo videos; deciding which behaviour to keep; and checking on the real rigs that the program behaves as described here. The numbers in this README come from logs I recorded with the program. The coursework firmware was provided and was not changed.
