@@ -157,13 +157,13 @@ HSV is used instead of RGB because hue stays fairly stable when the brightness c
 
 ### Object C: the banana (Object 3)
 
-**[FILL IN, in your own words. Suggested points:]**
-
-- **Why a banana:** it is clearly non-spherical, easy to get, and has a distinctive yellow colour.
-- **How its shape affects detection and tracking:** its outline changes as it rotates, so a circle-based detector (like the one for Object 2) does not fit. Colour does not depend on the outline, so the colour detector keeps working as it turns. Its centroid shifts a little as the visible part changes, which the Kalman filter smooths.
+- **Why a banana:** I chose it for its saturated, distinct colour and shape, which stay unique against the noise in the lab background during testing. I found it while testing on my home-built rig: I was trying various random objects at home, thought of a banana, and it worked well when I tried it.
+- **How its shape affects detection and tracking:** it is clearly non-spherical, so its outline changes as it rotates and a circle-based detector (like the one for Object 2) does not fit. Colour does not depend on the outline, so the colour detector keeps working as it turns. Its centroid shifts a little as the visible part changes, which the Kalman filter smooths.
 - **Why CamShift helps here:** CamShift reports a rotated box, which follows the banana's orientation, and it bridges frames where part of the banana is covered by a hand.
-- **Why not a learned detector (for example YOLO):** the system must run in real time on a normal computer. The colour pipeline costs a few milliseconds per frame (see [measurements](#performance-measurements)), leaving most of the frame time for the rest of the system. **[FILL IN: add anything you tested.]**
-- **What went wrong or was hard:** **[FILL IN: lighting, similar yellow objects, occlusion, and so on.]**
+- **Why no learned detector (for example YOLO):** I did not use one. The system must run in real time on a normal computer, and the colour pipeline costs only a few milliseconds per frame (see [measurements](#performance-measurements)), leaving most of the frame time for the rest of the system.
+- **What went wrong or was hard:**
+  - **Orange ball (Object 1):** recognition was difficult and inconsistent. It changed from one lighting condition to another, and the way the ball was held also affected whether it was found.
+  - **Background clutter:** the detector could latch onto objects with many holes or a mesh-like texture, such as a fabric chair, or a pattern on the shirt of someone in the background.
 
 ---
 
@@ -259,11 +259,11 @@ python3 plot_log.py logs/NAME.csv --no-plot        # statistics only
 python3 plot_log.py logs/NAME.csv --save plot.png  # save the plots
 ```
 
-**Evidence of use:** **[FILL IN: list and link the files you kept, for example:]**
+**Evidence of use:** the files I kept from testing are:
 
 - Recording `Merged Codes/Iteration_10/recordings/rec_20261210_101440.mp4` (with its `.times.txt`) and the log `Merged Codes/Iteration_10/logs/log_20261210_101410.csv`.
-- Logs in `Merged Codes/Iteration_12/logs/`.
-- **[FILL IN: a replay of a recording, and the plot or statistics it produced.]**
+- The CSV logs from my later testing, kept in `Merged Codes/Iteration_12/logs/`.
+- **[FILL IN, only if you did it: a replay of a recording with `--video`, and the plot or statistics it produced.]**
 
 ---
 
@@ -271,7 +271,7 @@ python3 plot_log.py logs/NAME.csv --save plot.png  # save the plots
 
 ### How they were obtained
 
-Each measurement comes from a CSV log written by the program itself (`l` key), processed with `plot_log.py`. For each run: **[FILL IN: duration, object, rig used (lab or home), how the object was moved (slow, normal hand speed), lighting.]**
+Each measurement comes from a CSV log written by the program itself (`l` key), processed with `plot_log.py`. The lab results come from two logging sessions on 10 December 2026 (`log_20261210_195613.csv` and `log_20261210_200403.csv`), recorded with the **lab rig connected** under the default lab ceiling lighting, with the object held and moved by hand. The two sessions are pooled per object (Orange Ball 2,524 frames, Soccer Ball 1,674 frames, banana 14,129 frames). **[FILL IN: how fast the object was moved, for example slow or normal hand speed.]**
 
 - **Centring error:** the distance of the detected object from the frame centre, in pixels and as -1..+1 per axis, on frames where the object was seen.
 - **Frame rate:** frames per second, measured per frame from the real clock.
@@ -279,18 +279,18 @@ Each measurement comes from a CSV log written by the program itself (`l` key), p
 
 ### Results
 
-**Centring error, frame rate and latency (rig connected).** **[FILL IN: from fresh logs recorded with each rig connected.]**
+**Centring error, frame rate and latency (rig connected).** The error is measured only on frames where the object was detected. Lab rows are from the two logs above; the home rows are from one log, `log_20261211_232058.csv` (11 December 2026), recorded with the **home-built rig connected** under the home ceiling lighting, with about 45 seconds per object (Orange Ball 960 frames, Soccer Ball 1,020, banana 1,094). In this log the object was found on 98.5%, 85.2% and 71.7% of frames respectively.
 
 | Object | Rig | Centring error mean (px) | RMS (px) | 95th percentile (px) | FPS mean | Latency mean / 95th (ms) |
 |---|---|---|---|---|---|---|
-| 1 Orange Ball | Lab | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
-| 2 Soccer Ball | Lab | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
-| 3 Banana | Lab | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
-| 1 Orange Ball | Home | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
-| 2 Soccer Ball | Home | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
-| 3 Banana | Home | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
+| 1 Orange Ball | Lab | 127.3 | 145.3 | 257.3 | 23.1 | 9.7 / 14.0 |
+| 2 Soccer Ball | Lab | 130.4 | 147.3 | 256.4 | 22.2 | 21.5 / 33.4 |
+| 3 Banana | Lab | 128.5 | 144.5 | 254.6 | 23.4 | 5.4 / 10.7 |
+| 1 Orange Ball | Home | 112.3 | 126.1 | 199.2 | 22.4 | 9.0 / 10.8 |
+| 2 Soccer Ball | Home | 108.2 | 119.6 | 203.5 | 23.0 | 15.9 / 21.2 |
+| 3 Banana | Home | 94.9 | 104.8 | 157.0 | 22.9 | 8.8 / 10.9 |
 
-**Frame rate and latency from the development log `log_20261210_200403.csv`** (79% of the rows in this log are the Random object; processing only, whether a rig was connected during it is **[FILL IN]**):
+**Frame rate and latency from the development log `log_20261210_200403.csv`** (79% of the rows in this log are the Random object; processing only, the lab rig was connected):
 
 | Object | FPS mean (minimum) | Latency mean / 95th percentile / max (ms) |
 |---|---|---|
@@ -316,25 +316,30 @@ I built my own pan-tilt rig at home ([photo](https://drive.google.com/file/d/1lv
 
 | | Lab rig | Home-built rig |
 |---|---|---|
-| Camera | **[FILL IN]** | **[FILL IN]** |
-| Servos | **[FILL IN]** | **[FILL IN]** |
-| Board | Arduino with the provided, unmodified PanTiltSerial firmware | **[FILL IN: board]** |
+| Camera | Logitech C270 HD webcam | Logitech C270 HD webcam (the same model as the lab rig) |
+| Servos | 2 x MG996R | 2 x MG996R |
+| Board | Arduino with the provided, unmodified PanTiltSerial firmware | Arduino Uno R3 |
 | Firmware | PanTiltSerial, unmodified | Own sketch (see below) |
-| Mounting / frame | **[FILL IN]** | **[FILL IN]** |
-| Lighting / room | **[FILL IN]** | **[FILL IN]** |
+| Mounting / frame | Stainless steel (SS), shaped by CNC cutting | Fully 3D printed |
+| Lighting / room | Default lab ceiling lighting | Home ceiling lighting |
 
-**Build.** **[FILL IN: the main build steps and problems you solved.]** Photo: [home-built rig](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7RBH7DVffRo/view?usp=drive_link). Demo: [home rig video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link).
+**Build and problems solved.** The frame is fully 3D printed, with two MG996R servos for the two axes. Two problems took the most time:
 
-**Wiring and calibration (from `home_rig` sketch).** Pan servo on pin D9 and tilt servo on D10, servos on an external 5 V supply with a common ground. The sketch limits the servos to a calibrated range (pan 10 to 150 degrees, home 90; tilt 50 to 170 degrees, home 140) and inverts tilt. **[FILL IN: check these match your build.]**
+- **Loose connections.** Because the rig moves on two axes and the servo wires were plugged into a breadboard, wires often worked loose, and testing had to be stopped several times to reconnect them.
+- **Fixing the servo horns to the printed parts.** Too loose and the horn is not held securely; too tight and the 3D printed part cracks. I had to find the balance by trial and error.
 
-**Firmware.** The home rig runs my own sketch (`home_rig/` folder) because the coursework firmware was written for the lab board. It accepts the same `pan tilt` lines (-1.0 to +1.0, `0 0` = home) and replies `OK`, so **the same Python program runs on both rigs without changes**. It is not the coursework firmware, and the coursework firmware was **not modified**: the lab tests used it exactly as provided.
+Photo: [home-built rig](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7RBH7DVffRo/view?usp=drive_link). Demo: [home rig video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link).
+
+**Wiring and calibration (from the home-rig sketch, `Color_Tracking/Iteration_2/Calibrated Pan Tilt controller.ino`).** Pan servo on pin D9 and tilt servo on D10, servos on an external 5 V supply with a common ground. The sketch limits the servos to a calibrated range (pan 10 to 150 degrees, home 90; tilt 50 to 170 degrees, home 140) and inverts tilt. These values match my build.
+
+**Firmware.** **The code for the home rig is the Arduino sketch `Color_Tracking/Iteration_2/Calibrated Pan Tilt controller.ino`.** It is my own sketch, written because the coursework firmware was written for the lab board. It accepts the same `pan tilt` lines (-1.0 to +1.0, `0 0` = home) and replies `OK`, so **the same Python program runs on both rigs without changes**. It is not the coursework firmware, and the coursework firmware was **not modified**: the lab tests used it exactly as provided.
 
 **Problems faced when moving between the lab rig and the home rig, and how the code handles them.**
 
 - **The tilt axis was inverted on the lab rig compared with the home rig.** The same command moved the camera up on one rig and down on the other, so the tracker drove the camera away from the object instead of towards it. The code default (tilt inverted) matches the home rig; the lab rig needs tilt switched to normal. I added an **invert toggle** for each axis (keys `p` and `t`, the `Invert pan` and `Invert tilt` sliders, or `INVERT_PAN` / `INVERT_TILT` in the code), so the same program works on both rigs without editing the code.
 - **The gain had to be re-tuned on the lab rig.** The two rigs have different servos, mounting and camera weight, so a gain that was steady on the home rig was too slow or too jumpy in the lab. I added a **gain slider** (`Gain x0.1`) so it can be adjusted while the program runs, and each object remembers its own gain between runs.
 
-**Results on both rigs.** See the [measurement table](#results). **[FILL IN: a sentence on what the two rigs showed, and anything that worked on one but not the other.]**
+**Results on both rigs.** See the [measurement table](#results). The two rigs show that the tracking program is flexible and redundant: the same program ran on both, and moving between them only needed two slider adjustments, the gain and the tilt inversion.
 
 ---
 
@@ -360,6 +365,8 @@ README.md                         this file
 TIMELINE.md                       when each file was last saved
 Given Programs & Materials/       the coursework brief
 Color_Tracking/  Shape_Detection/ early single-object experiments (Iteration_1 ...)
+    Color_Tracking/Iteration_2/Calibrated Pan Tilt controller.ino   Arduino sketch for the home-built rig
+    Color_Tracking/Iteration_1/pan_tilt_calibrated.ino              early experiment (Arduino-side tracking), not used in the final design
 Merged Codes/Iteration_1 ... 12/  the combined tracker, one folder per version
     Iteration_12/pan_tilt_tracker_v12.py   the final program
     Iteration_12/plot_log.py               log statistics and plots
@@ -375,7 +382,7 @@ Merged Codes/Iteration_1 ... 12/  the combined tracker, one folder per version
 5. Pan and tilt invert switches (Iteration 6 to 9).
 6. Prediction when the object leaves the frame, return to centre, Kalman arrow, and the rig disable switch (Iteration 10 to 12).
 
-**Git workflow.** **[FILL IN: branches you used and what each was for, and how they were merged.]** The earlier commit history was rebuilt from file modification times on 2026-12-10, as explained in `TIMELINE.md`. **[FILL IN: anything you want to say about how the history was made.]**
+**Git workflow.** Development is on the `main` branch. The branch `backup-before-history` is a local safety copy that I made before rebuilding the commit history, so the original files could be restored if the rebuild went wrong. The earlier commit history was rebuilt from file modification times on 2026-12-10, as explained in `TIMELINE.md`, so those commit dates show when each file was last saved, not when I started working on it. The final documentation changes were made on a separate branch and merged into `main`: **[FILL IN: the branch name and what it contained, after you do the steps below, or delete this sentence]**.
 
 ---
 
