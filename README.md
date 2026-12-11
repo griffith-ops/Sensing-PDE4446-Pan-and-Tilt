@@ -7,7 +7,7 @@ A Python vision system that detects an object in a live camera feed and drives a
 - **Objects:** three switchable objects, found by colour, by shape, or by a user-tuned colour range (see [Objects](#objects)).
 - **Also built and tested on a second, home-built rig** (see [The home-built rig](#the-home-built-rig)).
 
-**Demo videos and photos:** see [Videos and photos](#videos-and-photos). The 5-minute presentation video (lab rig demo of all three objects, with the screen recording) is [here](https://drive.google.com/drive/folders/1ied592Imccty5HonfgBRWZ-ZyEQcEAAI?usp=drive_link); the home-built rig demo is [here](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link).
+**Demo videos and photos:** see [Videos and photos](#videos-and-photos). The 5-minute presentation video (lab rig demo of all three objects, with the screen recording) is [here](https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link); the home-built rig demo is [here](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link).
 
 ## Contents
 
@@ -32,7 +32,7 @@ A Python vision system that detects an object in a live camera feed and drives a
 
 | What | Link |
 |---|---|
-| **5-minute presentation video: lab rig demo of all three objects, with the screen recording** (Google Drive folder) | [Open the folder](https://drive.google.com/drive/folders/1ied592Imccty5HonfgBRWZ-ZyEQcEAAI?usp=drive_link) |
+| **5-minute presentation video: lab rig demo of all three objects, with the screen recording** (Google Drive video) | [Watch](https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link) |
 | **Home-built rig demo** (video) | [Watch](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link) |
 | **Home-built rig** (photo) | [View](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7RBH7DVffRo/view?usp=drive_link) |
 | **Object 1, the orange ball** (photo) | [View](https://drive.google.com/file/d/12qbFz6vQm7EewULzKH7gS4CFHP_1XgCz/view?usp=drive_link) |
