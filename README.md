@@ -5,16 +5,15 @@
 # 🎯 Pan-Tilt Object Tracker
 ### PDE4446 Sensing and Control
 
-![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
-![OpenCV](https://img.shields.io/badge/OpenCV-vision-5C3EE8?logo=opencv&logoColor=white)
-![Arduino](https://img.shields.io/badge/Arduino-Uno%20R3-00979D?logo=arduino&logoColor=white)
-![Rigs](https://img.shields.io/badge/tested%20on-lab%20rig%20%2B%20home%20rig-orange)
-![Firmware](https://img.shields.io/badge/firmware-unmodified-brightgreen)
+[![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-vision-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
+[![Arduino](https://img.shields.io/badge/Arduino-Uno%20R3-00979D?logo=arduino&logoColor=white)](https://www.arduino.cc/)
+[![Rigs](https://img.shields.io/badge/tested%20on-lab%20rig%20%2B%20home%20rig-orange)](#the-home-built-rig)
+[![Firmware](https://img.shields.io/badge/firmware-unmodified-brightgreen)](https://github.com/MrRox1337/PanTiltSerial)
 
 **▶ [Watch the 5-minute demo](https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link)  ·  🛠 [Home-built rig video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link)**
 
-
-<sub>Animation of the idea: the rig turns to keep the moving object in view. It is an illustration made from a photo of the rig, not real footage; the real demos are in the videos above.</sub>
+<sub>Animated title image made from a photo of the rig (an illustration, not real footage); the real demos are in the videos above.</sub>
 
 </div>
 
