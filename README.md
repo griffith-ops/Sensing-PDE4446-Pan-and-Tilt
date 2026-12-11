@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link"><img src="media/thumbnail.jpg" alt="PDE4446 Motion Control and Sensing - Vision Assessment: the pan-tilt rig" width="85%"></a>
+<a href="https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link"><img src="media/thumbnail_animated.gif" alt="PDE4446 Motion Control and Sensing - Vision Assessment: the pan-tilt rig" width="85%"></a>
 
 # 🎯 Pan-Tilt Object Tracker
 ### PDE4446 Sensing and Control
@@ -13,7 +13,6 @@
 
 **▶ [Watch the 5-minute demo](https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link)  ·  🛠 [Home-built rig video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link)**
 
-<img src="media/rig_tracking.gif" alt="Animation: the camera on the pan-tilt rig turns to follow a moving orange ball" width="80%">
 
 <sub>Animation of the idea: the rig turns to keep the moving object in view. It is an illustration made from a photo of the rig, not real footage; the real demos are in the videos above.</sub>
 
