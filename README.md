@@ -13,6 +13,10 @@
 
 **▶ [Watch the 5-minute demo](https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link)  ·  🛠 [Home-built rig video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link)**
 
+<img src="media/rig_tracking.gif" alt="Animation: the camera on the pan-tilt rig turns to follow a moving orange ball" width="80%">
+
+<sub>Animation of the idea: the rig turns to keep the moving object in view. It is an illustration made from a photo of the rig, not real footage; the real demos are in the videos above.</sub>
+
 </div>
 
 A Python vision system that detects an object in a live camera feed and drives a two-servo pan-tilt rig so the object stays centred in the picture while it is moved around by hand.
@@ -22,7 +26,7 @@ A Python vision system that detects an object in a live camera feed and drives a
 
 - 📷 **Rig:** a USB camera on two servos, controlled by an Arduino running the provided, unmodified [PanTiltSerial](https://github.com/MrRox1337/PanTiltSerial) firmware (115200 baud, `pan tilt` values from -1.0 to +1.0, `0 0` = centre).
 - 🐍 **Everything is computer-side Python.** The firmware was not changed.
-- 🟠⚽ **Objects:** three switchable objects, found by colour, by shape, or by a user-tuned colour range (see [Objects](#objects)).
+- 🟠⚽🍌 **Objects:** three switchable objects, found by colour, by shape, or by a user-tuned colour range (see [Objects](#objects)).
 - 🔧 **Also built and tested on a second, home-built rig** (see [The home-built rig](#the-home-built-rig)).
 
 ### ⚡ At a glance
