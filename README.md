@@ -1,1 +1,408 @@
-# Sensing-PDE4446-Pan-and-Tilt
+# Pan-Tilt Object Tracker (PDE4446 Sensing and Control)
+
+A Python vision system that detects an object in a live camera feed and drives a two-servo pan-tilt rig so the object stays centred in the picture while it is moved around by hand.
+
+- **Rig:** a USB camera on two servos, controlled by an Arduino running the provided, unmodified [PanTiltSerial](https://github.com/MrRox1337/PanTiltSerial) firmware (115200 baud, `pan tilt` values from -1.0 to +1.0, `0 0` = centre).
+- **Everything is computer-side Python.** The firmware was not changed.
+- **Objects:** three switchable objects, found by colour, by shape, or by a user-tuned colour range (see [Objects](#objects)).
+- **Also built and tested on a second, home-built rig** (see [The home-built rig](#the-home-built-rig)).
+
+**Demo videos and photos:** see [Videos and photos](#videos-and-photos). The 5-minute presentation video (lab rig demo of all three objects, with the screen recording) is [here](https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link); the home-built rig demo is [here](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link).
+
+## Contents
+
+1. [Videos and photos](#videos-and-photos)
+2. [Quick start](#quick-start)
+3. [Design and architecture](#design-and-architecture)
+4. [Objects](#objects)
+5. [Control and serial communication](#control-and-serial-communication)
+6. [Safety and lost-object behaviour](#safety-and-lost-object-behaviour)
+7. [User interface](#user-interface)
+8. [Development and testing tools](#development-and-testing-tools)
+9. [Performance measurements](#performance-measurements)
+10. [The home-built rig](#the-home-built-rig)
+11. [Libraries used](#libraries-used)
+12. [Repository layout and git history](#repository-layout-and-git-history)
+13. [Known limitations](#known-limitations)
+14. [AI assistance declaration](#ai-assistance-declaration)
+
+---
+
+## Videos and photos
+
+| What | Link |
+|---|---|
+| **5-minute presentation video: lab rig demo of all three objects, with the screen recording** (Google Drive video) | [Watch](https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link) |
+| **Home-built rig demo** (video) | [Watch](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link) |
+| **Home-built rig** (photo) | [View](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7RBH7DVffRo/view?usp=drive_link) |
+| **Object 1, the orange ball** (photo) | [View](https://drive.google.com/file/d/12qbFz6vQm7EewULzKH7gS4CFHP_1XgCz/view?usp=drive_link) |
+| **Object 2, the soccer ball** (photo) | [View](https://drive.google.com/file/d/1fbRcOzVgJ90ZRjvGpczs09eZ2ecNoyfg/view?usp=drive_link) |
+
+The links open Google Drive. The files are shared as "Anyone with the link can view".
+
+---
+
+## Quick start
+
+**Install** (Python 3, tested on Ubuntu):
+
+```bash
+pip install opencv-python numpy pyserial matplotlib
+```
+
+**Run** the final program (`Merged Codes/Iteration_12/pan_tilt_tracker_v12.py`; use your own path if you moved it):
+
+```bash
+cd "Merged Codes/Iteration_12"
+python3 pan_tilt_tracker_v12.py --port /dev/ttyACM0 --camera 0
+```
+
+| Option | Meaning |
+|---|---|
+| `--port /dev/ttyACM0` | Serial port of the Arduino (default is set at the top of the code). |
+| `--camera 0` | Camera number. The code default is `32`; use `0` for an ordinary webcam. |
+| `--no-rig` | **Mock rig.** No serial port is opened. Commands are clamped, counted and logged but go nowhere. |
+| `--rig-off` | Start with the rig disabled (press `d` to enable). |
+| `--video FILE` | Replay a recorded video through the same pipeline (never moves a real rig). |
+| `--headless` | With `--video`: no windows, as fast as possible. |
+| `--object N` | Start with object 1, 2 or 3. |
+| `--log FILE` / `--record FILE` | Write a measurement CSV / record the raw camera frames. |
+| `--invert-pan 0\|1`, `--invert-tilt 0\|1` | Override the default pan and tilt direction. |
+| `--settings FILE` | File that remembers the slider values (default `tracker_settings.json`). |
+
+**Test with no rig connected:** `python3 pan_tilt_tracker_v12.py --no-rig --camera 0`
+
+### Keys
+
+| Key | Action | Key | Action |
+|---|---|---|---|
+| `1` `2` `3` | Switch object (or use the Object slider) | `p` / `t` | Invert pan / tilt direction |
+| `i` | Show / hide the info overlay | `d` | Disable / enable the rig (it centres first) |
+| `k` | CamShift on / off for this object | `v` | Start / stop recording the camera |
+| `s` | Save the slider values now | `l` | Start / stop the measurement log |
+| `r` | Reset this object to the values in the code | `c` | Recentre the rig |
+| `m` | Print this object's values to paste into the code | `q` / `Esc` | Quit |
+
+---
+
+## Design and architecture
+
+### Flow of information
+
+Every frame goes through the same pipeline, from camera capture to the serial command:
+
+```mermaid
+flowchart LR
+    CAM[USB camera frame] --> DET[1. Detector<br/>colour blob OR<br/>circle + pentagons]
+    DET -->|position or miss| CS[1b. CamShift<br/>appearance tracker]
+    CS -->|raw position or none| KF[2. Kalman filter<br/>smooth, predict, bridge gaps]
+    KF -->|estimated position| CTRL[3. Controller<br/>error to pan / tilt]
+    CTRL -->|clamp -1..+1, rate limit| SER[Serial<br/>'pan tilt' lines]
+    SER --> RIG[Arduino + servos]
+    KF -.prediction guides.-> CS
+    KF -.prediction guides.-> DET
+```
+
+1. **Capture.** OpenCV reads the newest camera frame (buffer size 1, so the program works on current pictures, not queued ones).
+2. **Detect.** The active object's detector looks for the object (colour or shape, see [Objects](#objects)).
+3. **CamShift (bridging).** While the detector sees the object, CamShift learns what it looks like. On frames where the detector misses it (hand covering part of it, motion blur, glare), CamShift follows that appearance, starting its search window at the Kalman filter's predicted position.
+4. **Kalman filter.** A 4-state constant-velocity filter (x, y, vx, vy) takes the raw position from the detector or CamShift and produces the estimated position. When neither finds the object it keeps predicting the path (coasting).
+5. **Control.** The estimate is converted to an error from the frame centre, scaled to -1..+1, and drives a proportional controller that adjusts the pan and tilt values.
+6. **Serial.** Commands are clamped to -1..+1, rate limited and sent as `"{pan:.3f} {tilt:.3f}\n"` at 115200 baud.
+
+The Kalman filter and CamShift help each other: the filter's prediction places CamShift's search window and gates its answer, and CamShift supplies measurements the filter would otherwise miss.
+
+### Program structure
+
+All code is in one Python file with these parts:
+
+| Part | Role |
+|---|---|
+| `Rig` | Serial connection (or the mock rig). Clamps and sends commands, reports serial errors without crashing. |
+| `find_pentagons`, `find_candidates`, `choose_ball`, `hough_near` | Shape detection (circle + pentagon patches). |
+| `detect_colour`, `circle_around` | Colour detection (HSV mask, largest blob). |
+| `KalmanFilter` | Constant-velocity Kalman filter with `predict`, `coast`, `position`, `velocity`. |
+| `CamShiftTracker` | Learns an appearance histogram, follows it, and gives up when the match cannot be trusted. |
+| `push_to_sliders`, `pull_from_sliders` | Keep the sliders and the active object's settings in step. |
+| `load_saved`, `save_settings` | Remember slider values between runs. |
+| `CsvLog`, `Recorder`, `load_times` | Development tools: measurement log, video recorder, replay times. |
+| `draw_info`, `put_outlined` | On-screen overlay text. |
+| `main` | The per-frame loop: detect, CamShift, Kalman, control, send, draw, handle keys. |
+
+---
+
+## Objects
+
+Three objects can be switched with keys `1`, `2`, `3` or the Object slider. Each has its own saved settings.
+
+| # | Name | Method | Coursework object |
+|---|---|---|---|
+| 1 | Orange Ball | Colour (HSV range) | Object 1 ([photo](https://drive.google.com/file/d/12qbFz6vQm7EewULzKH7gS4CFHP_1XgCz/view?usp=drive_link)) |
+| 2 | Soccer Ball | Shape (circle + pentagon patches) | Object 2 ([photo](https://drive.google.com/file/d/1fbRcOzVgJ90ZRjvGpczs09eZ2ecNoyfg/view?usp=drive_link)) |
+| 3 | Random (banana) | Colour, tuned live with the sliders | Object 3 (non-spherical) |
+
+### Colour detection (Objects 1 and 3)
+
+1. Convert the frame to HSV and keep pixels inside the object's low and high H, S, V values (`cv.inRange`).
+2. Clean the mask with an erosion then a dilation (5x5 rectangle), which removes specks.
+3. Take the largest contour above a minimum area (8000 px) and use its centroid as the object position.
+
+HSV is used instead of RGB because hue stays fairly stable when the brightness changes. The values for each object are in the `OBJECTS` list at the top of the code and can be changed live with the sliders.
+
+### Shape detection (Object 2, the soccer ball)
+
+1. Blur the grey image and find circles with the Hough transform (radius 15 to 150 px; sensitivity set by the `Hough param2` slider).
+2. Look inside each circle for the ball's dark pentagon patches: threshold the pixels inside the circle with Otsu's method, clean with an opening, then keep contours that are 1 to 25% of the ball's area, have exactly 5 corners (`approxPolyDP`, tolerance set by the `Corner tol %` slider), are convex, and fill at least 85% of their convex hull.
+3. A circle with at least `Min pentagons` pentagons is accepted and the tracker **locks on**. Once locked, the circle nearest to the Kalman prediction (with a consistent radius) is followed even if its pentagons are hidden, and a second, more permissive Hough search near the prediction helps with motion blur.
+
+### Object C: the banana (Object 3)
+
+**[FILL IN, in your own words. Suggested points:]**
+
+- **Why a banana:** it is clearly non-spherical, easy to get, and has a distinctive yellow colour.
+- **How its shape affects detection and tracking:** its outline changes as it rotates, so a circle-based detector (like the one for Object 2) does not fit. Colour does not depend on the outline, so the colour detector keeps working as it turns. Its centroid shifts a little as the visible part changes, which the Kalman filter smooths.
+- **Why CamShift helps here:** CamShift reports a rotated box, which follows the banana's orientation, and it bridges frames where part of the banana is covered by a hand.
+- **Why not a learned detector (for example YOLO):** the system must run in real time on a normal computer. The colour pipeline costs a few milliseconds per frame (see [measurements](#performance-measurements)), leaving most of the frame time for the rest of the system. **[FILL IN: add anything you tested.]**
+- **What went wrong or was hard:** **[FILL IN: lighting, similar yellow objects, occlusion, and so on.]**
+
+---
+
+## Control and serial communication
+
+**Position to error.** The Kalman estimate `(px, py)` is converted to an error from the frame centre, scaled to -1 (left or top) to +1 (right or bottom):
+
+```
+ex = (px - width/2)  / (width/2)
+ey = (py - height/2) / (height/2)
+```
+
+**Proportional control, time-based.** The pan and tilt values are adjusted gradually, not jumped to the object's position:
+
+```
+pan  = clamp(pan  + direction * kp * ex * dt)
+tilt = clamp(tilt + direction * kp * ey * dt)
+```
+
+- `kp` is the per-object **gain** (slider `Gain x0.1`, so 8 means 0.8 rig units per second per unit of error).
+- `dt` is the real time between frames (capped at 0.1 s), so the movement speed does not depend on the frame rate.
+- A **deadzone** (slider, default 5% of the half-frame) stops the rig from moving while the object is already near the centre, which removes small oscillations.
+- Pan and tilt directions can be inverted (keys `p` and `t`, sliders, or `INVERT_PAN` / `INVERT_TILT` in the code). The code default is pan normal, tilt inverted. The lab rig's tilt axis moves the opposite way to the home-built rig's, so these switches let the same program drive both (see [the home-built rig](#the-home-built-rig)). The code default (tilt inverted) was set for the home-built rig, so on the lab rig tilt is switched to normal.
+
+**Serial rules.**
+- Values are clamped to -1.0 .. +1.0 before sending.
+- At most one command every 0.04 s (25 per second), so the board is not flooded.
+- After opening the port the program waits 2 s for the Arduino to reset, then clears the input buffer.
+- Serial errors (for example an unplugged cable) are caught: the window stays open and the error is shown on screen.
+- The rig is returned to the centre (`0 0`) when the program quits.
+
+---
+
+## Safety and lost-object behaviour
+
+When the object is not found, the rig does not move erratically:
+
+| State | What happens |
+|---|---|
+| `TRACKING` | Object found (by the detector or CamShift). The rig follows it. |
+| `COASTING` | Not found. The rig keeps following the Kalman **predicted path** for 0.4 s, or 1.0 s if the object was heading out of the picture (predicted position within 15% of an edge). The estimated speed decays by 10% per frame. |
+| `SEARCHING` | The prediction has run out. **The rig holds still** for 0.5 s in case the object comes back. |
+| `RETURNING` | Still not found. The rig drives gently back to the centre (0.5 rig units per second) and sends an exact `0 0` on arrival. |
+
+If the object is seen again at any point, tracking resumes from wherever the rig is. The return to centre can be switched off (`RETURN_TO_CENTRE = False`), which makes the rig hold its last position instead. All the timings are settings at the top of the code.
+
+Other safety measures:
+- **Disable switch (`d`):** the rig drives to the centre, then no further commands are sent, so settings can be changed or the detector trained without the rig moving. Detection, the overlay and logging keep running.
+- **CamShift gives up** when its match is poor (below 20%), the area around it matches nearly as well (the object does not stand out), its window grows beyond 2.5 times its learned size, it strays more than 100 px from the Kalman prediction, or 2 s pass without the detector confirming the object.
+- **The Kalman filter restarts** if the object is lost for more than 0.5 s or a new detection jumps more than 120 px from the estimate.
+
+---
+
+## User interface
+
+Three windows run together:
+
+- **Tracker:** the live picture with the overlay.
+- **Controls:** sliders for the object, the colour range (H, S, V low and high), shape settings, CamShift on/off, gain, deadzone, and the invert and rig on/off switches.
+- **Detection view:** what the detector sees (black object on white for colour objects; the blurred grey image for the shape detector).
+
+**Overlay symbols**
+
+| Symbol | Meaning |
+|---|---|
+| Green cross | Frame centre (the target). |
+| Red dot, green outline | Detector's position and shape (colour objects). |
+| Yellow circles, blue pentagons | Candidate circles and the pentagons found in them (shape object). |
+| Blue ring | The Kalman filter's estimated position. |
+| Magenta rotated box | CamShift is following the object (the detector missed it). |
+| Coloured title | Active object, named in its own colour (orange, black, yellow). |
+| Yellow "RIG OFF" | The rig is disabled. |
+
+**Info panel (`i`).** Shows the state, pan/tilt direction, where the position came from (detector or CamShift), the last command sent, the detected position and centring error, frames per second, latency, the rig mode and number of commands sent. With it on, a **blue arrow** from the Kalman ring shows where the filter expects the object to go next, so the prediction is visible.
+
+**Remembered settings.** Slider values are saved to `tracker_settings.json` on quit (or with `s`) and loaded next time. The values written in the `OBJECTS` list in the code are the defaults. Press `r` to reset an object to them, or `m` to print its current values to paste into the code.
+
+---
+
+## Development and testing tools
+
+These let the system be checked without the rig, as the brief suggests.
+
+1. **Record.** Run with `--no-rig` and press `v` (or use `--record FILE`) to save the raw camera frames to `recordings/`. A `.times.txt` file beside the video stores each frame's time.
+2. **Replay.** `python3 pan_tilt_tracker_v12.py --video recordings/NAME.mp4 --log logs/NAME.csv` runs the video through the same pipeline. A virtual clock uses the recorded frame times, so a replay behaves as the original run did, however fast it is processed. Add `--headless --object 1` for a fast run with no windows. A replay never uses the real rig.
+3. **Mock rig.** `--no-rig` (and every replay) uses a mock rig that counts, clamps and logs the commands but sends nothing.
+4. **Measurement log.** Press `l` (or `--log FILE`) to write one CSV row per frame with: time, frame number, object, state, source (detector / CamShift / none), raw detection x and y, Kalman estimate x and y, centring error (x, y and in pixels), pan, tilt, whether a command was sent, frames per second and processing time.
+5. **Statistics and plots.** `plot_log.py` turns a log into the numbers and plots used in this README:
+
+```bash
+python3 plot_log.py logs/NAME.csv                  # statistics + plots
+python3 plot_log.py logs/NAME.csv --no-plot        # statistics only
+python3 plot_log.py logs/NAME.csv --save plot.png  # save the plots
+```
+
+**Evidence of use:** **[FILL IN: list and link the files you kept, for example:]**
+
+- Recording `Merged Codes/Iteration_10/recordings/rec_20261210_101440.mp4` (with its `.times.txt`) and the log `Merged Codes/Iteration_10/logs/log_20261210_101410.csv`.
+- Logs in `Merged Codes/Iteration_12/logs/`.
+- **[FILL IN: a replay of a recording, and the plot or statistics it produced.]**
+
+---
+
+## Performance measurements
+
+### How they were obtained
+
+Each measurement comes from a CSV log written by the program itself (`l` key), processed with `plot_log.py`. For each run: **[FILL IN: duration, object, rig used (lab or home), how the object was moved (slow, normal hand speed), lighting.]**
+
+- **Centring error:** the distance of the detected object from the frame centre, in pixels and as -1..+1 per axis, on frames where the object was seen.
+- **Frame rate:** frames per second, measured per frame from the real clock.
+- **Latency:** processing time from the arrival of a frame to the command being handed to the serial port. It does not include the camera's own delay or the servos' movement time.
+
+### Results
+
+**Centring error, frame rate and latency (rig connected).** **[FILL IN: from fresh logs recorded with each rig connected.]**
+
+| Object | Rig | Centring error mean (px) | RMS (px) | 95th percentile (px) | FPS mean | Latency mean / 95th (ms) |
+|---|---|---|---|---|---|---|
+| 1 Orange Ball | Lab | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
+| 2 Soccer Ball | Lab | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
+| 3 Banana | Lab | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
+| 1 Orange Ball | Home | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
+| 2 Soccer Ball | Home | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
+| 3 Banana | Home | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** | **[FILL IN]** |
+
+**Frame rate and latency from the development log `log_20261210_200403.csv`** (79% of the rows in this log are the Random object; processing only, whether a rig was connected during it is **[FILL IN]**):
+
+| Object | FPS mean (minimum) | Latency mean / 95th percentile / max (ms) |
+|---|---|---|
+| Orange Ball | 23.7 (18.2) | 9.4 / 11.5 / 13.8 |
+| Soccer Ball | 23.1 (16.0) | 20.6 / 28.9 / 33.8 |
+| Random (banana) | 23.9 (17.5) | 5.3 / 10.0 / 14.6 |
+
+The shape detector costs about twice the processing time of the colour detector because of the Hough circle search and pentagon test.
+
+### The effect of the Kalman filter
+
+**Frames bridged.** In the same log, when the detector and CamShift found nothing, the Kalman prediction carried the rig through **150 frames** for the Orange Ball (12.9% of its frames) and **100 frames** for the Soccer Ball (11.4%), instead of the rig stopping.
+
+**Smoothing.** **[FILL IN: after you decide the final filter settings, give the jitter of the raw detections against the filtered estimate, and a plot from `plot_log.py` (third panel: red dots = raw detections, blue line = Kalman estimate, orange = bridged frames).]**
+
+**Delay compensation.** The filter's output is the position one frame ahead, which offsets part of the camera-to-command delay. **[FILL IN: any measurement or observation you have.]**
+
+---
+
+## The home-built rig
+
+I built my own pan-tilt rig at home ([photo](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7RBH7DVffRo/view?usp=drive_link), [demo video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link)). **The reason was to test the code for versatility and redundancy.** Running the same program on a second, different rig shows that it does not depend on one particular set of hardware, and gives a backup for testing when the lab rig is not available. The system was tested on both rigs.
+
+| | Lab rig | Home-built rig |
+|---|---|---|
+| Camera | **[FILL IN]** | **[FILL IN]** |
+| Servos | **[FILL IN]** | **[FILL IN]** |
+| Board | Arduino with the provided, unmodified PanTiltSerial firmware | **[FILL IN: board]** |
+| Firmware | PanTiltSerial, unmodified | Own sketch (see below) |
+| Mounting / frame | **[FILL IN]** | **[FILL IN]** |
+| Lighting / room | **[FILL IN]** | **[FILL IN]** |
+
+**Build.** **[FILL IN: the main build steps and problems you solved.]** Photo: [home-built rig](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7RBH7DVffRo/view?usp=drive_link). Demo: [home rig video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link).
+
+**Wiring and calibration (from `home_rig` sketch).** Pan servo on pin D9 and tilt servo on D10, servos on an external 5 V supply with a common ground. The sketch limits the servos to a calibrated range (pan 10 to 150 degrees, home 90; tilt 50 to 170 degrees, home 140) and inverts tilt. **[FILL IN: check these match your build.]**
+
+**Firmware.** The home rig runs my own sketch (`home_rig/` folder) because the coursework firmware was written for the lab board. It accepts the same `pan tilt` lines (-1.0 to +1.0, `0 0` = home) and replies `OK`, so **the same Python program runs on both rigs without changes**. It is not the coursework firmware, and the coursework firmware was **not modified**: the lab tests used it exactly as provided.
+
+**Problems faced when moving between the lab rig and the home rig, and how the code handles them.**
+
+- **The tilt axis was inverted on the lab rig compared with the home rig.** The same command moved the camera up on one rig and down on the other, so the tracker drove the camera away from the object instead of towards it. The code default (tilt inverted) matches the home rig; the lab rig needs tilt switched to normal. I added an **invert toggle** for each axis (keys `p` and `t`, the `Invert pan` and `Invert tilt` sliders, or `INVERT_PAN` / `INVERT_TILT` in the code), so the same program works on both rigs without editing the code.
+- **The gain had to be re-tuned on the lab rig.** The two rigs have different servos, mounting and camera weight, so a gain that was steady on the home rig was too slow or too jumpy in the lab. I added a **gain slider** (`Gain x0.1`) so it can be adjusted while the program runs, and each object remembers its own gain between runs.
+
+**Results on both rigs.** See the [measurement table](#results). **[FILL IN: a sentence on what the two rigs showed, and anything that worked on one but not the other.]**
+
+---
+
+## Libraries used
+
+| Library | Used for | Why it fits |
+|---|---|---|
+| **OpenCV** (`opencv-python`) | Camera capture, HSV colour masking, contours, Hough circles, CamShift, Kalman filter, windows and sliders | One library covers the whole vision pipeline and is fast enough for real time. |
+| **NumPy** | Array handling for images and filter matrices | Required by OpenCV's Python interface and the log analysis. |
+| **pyserial** | Serial communication with the Arduino | The standard Python serial library. |
+| **matplotlib** | Plots in `plot_log.py` | Used only for the analysis tool, not the live program. |
+
+No pre-trained or learned models are used.
+
+---
+
+## Repository layout and git history
+
+**[FILL IN: update this to match your final layout.]**
+
+```
+README.md                         this file
+TIMELINE.md                       when each file was last saved
+Given Programs & Materials/       the coursework brief
+Color_Tracking/  Shape_Detection/ early single-object experiments (Iteration_1 ...)
+Merged Codes/Iteration_1 ... 12/  the combined tracker, one folder per version
+    Iteration_12/pan_tilt_tracker_v12.py   the final program
+    Iteration_12/plot_log.py               log statistics and plots
+    Iteration_12/logs/                     measurement logs
+```
+
+**Development history.** The project went through these main stages (see `TIMELINE.md` for dates; **[FILL IN: check the iteration numbers against your folders]**):
+
+1. Single-object trackers: colour tracking, then adding a Kalman filter, then circle detection (`Color_Tracking/`); and soccer-ball shape detection (`Shape_Detection/`).
+2. Merged tracker with switchable objects and a slider UI (`Merged Codes/Iteration_1 to 3`).
+3. Remembered settings, recording, replay, logging and the info overlay (Iteration 3 to 5).
+4. CamShift added as an appearance tracker alongside the Kalman filter.
+5. Pan and tilt invert switches (Iteration 6 to 9).
+6. Prediction when the object leaves the frame, return to centre, Kalman arrow, and the rig disable switch (Iteration 10 to 12).
+
+**Git workflow.** **[FILL IN: branches you used and what each was for, and how they were merged.]** The earlier commit history was rebuilt from file modification times on 2026-12-10, as explained in `TIMELINE.md`. **[FILL IN: anything you want to say about how the history was made.]**
+
+---
+
+## Known limitations
+
+- **The rig's `OK` replies are read and discarded.** They are not yet used for flow control; the program relies on the 0.04 s send interval instead. **[UPDATE if you add acknowledgement handling.]**
+- **Single-file program.** All code is in one file with clearly separated sections, not separate modules.
+- **Frame rate** is about 22 to 24 fps on the development computer, limited by the camera and processing, and the shape detector is the slowest part.
+- **CamShift is weakest on the soccer ball** (white and black), where the appearance histogram is less distinctive. It can be switched off per object (`k`).
+- **Colour detection depends on lighting.** The HSV range for each object needs re-tuning if the lighting changes.
+- **Replays cannot measure closed-loop centring error**, because the camera does not move in a replay. Those numbers come from live runs with the rig connected.
+- The Kalman filter uses OpenCV's default noise settings. **[UPDATE if you tune them.]**
+- **[FILL IN: anything else you found.]**
+
+---
+
+## AI assistance declaration
+
+**[EDIT this to match exactly what you did.]**
+
+I used Claude (an AI assistant from Anthropic) during this project. It helped with:
+
+- designing and writing the Python code (the merged tracker, the CamShift and Kalman parts, the control loop, the user interface, and the record, replay and logging tools);
+- debugging, and explaining OpenCV, Kalman filter and CamShift concepts;
+- writing the log analysis script (`plot_log.py`);
+- reviewing the repository, and drafting this README.
+
+Claude also wrote and ran automated checks on synthetic video with a fake serial port during development; these are **[FILL IN: included in the repository / not included]**.
+
+My own work: building and wiring the home rig, all testing and tuning on the lab and home rigs, choosing the objects and the approach, recording the measurements and videos, and checking that everything behaves as described here. **[FILL IN: add anything else.]**
