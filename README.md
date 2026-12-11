@@ -1,30 +1,59 @@
-# Pan-Tilt Object Tracker (PDE4446 Sensing and Control)
+<div align="center">
+
+<a href="https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link"><img src="media/thumbnail.jpg" alt="PDE4446 Motion Control and Sensing - Vision Assessment: the pan-tilt rig" width="85%"></a>
+
+# 🎯 Pan-Tilt Object Tracker
+### PDE4446 Sensing and Control
+
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-vision-5C3EE8?logo=opencv&logoColor=white)
+![Arduino](https://img.shields.io/badge/Arduino-Uno%20R3-00979D?logo=arduino&logoColor=white)
+![Rigs](https://img.shields.io/badge/tested%20on-lab%20rig%20%2B%20home%20rig-orange)
+![Firmware](https://img.shields.io/badge/firmware-unmodified-brightgreen)
+
+**▶ [Watch the 5-minute demo](https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link)  ·  🛠 [Home-built rig video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link)**
+
+</div>
 
 A Python vision system that detects an object in a live camera feed and drives a two-servo pan-tilt rig so the object stays centred in the picture while it is moved around by hand.
 
-- **Rig:** a USB camera on two servos, controlled by an Arduino running the provided, unmodified [PanTiltSerial](https://github.com/MrRox1337/PanTiltSerial) firmware (115200 baud, `pan tilt` values from -1.0 to +1.0, `0 0` = centre).
-- **Everything is computer-side Python.** The firmware was not changed.
-- **Objects:** three switchable objects, found by colour, by shape, or by a user-tuned colour range (see [Objects](#objects)).
-- **Also built and tested on a second, home-built rig** (see [The home-built rig](#the-home-built-rig)).
+> [!NOTE]
+> **The Arduino firmware was not changed.** Everything is computer-side Python, and the lab tests used the provided [PanTiltSerial](https://github.com/MrRox1337/PanTiltSerial) firmware exactly as supplied.
+
+- 📷 **Rig:** a USB camera on two servos, controlled by an Arduino running the provided, unmodified [PanTiltSerial](https://github.com/MrRox1337/PanTiltSerial) firmware (115200 baud, `pan tilt` values from -1.0 to +1.0, `0 0` = centre).
+- 🐍 **Everything is computer-side Python.** The firmware was not changed.
+- 🟠⚽ **Objects:** three switchable objects, found by colour, by shape, or by a user-tuned colour range (see [Objects](#objects)).
+- 🔧 **Also built and tested on a second, home-built rig** (see [The home-built rig](#the-home-built-rig)).
+
+### ⚡ At a glance
+
+| | Lab rig | Home-built rig |
+|---|---|---|
+| **Frame rate** (mean) | 22 to 23 fps | 22 to 23 fps |
+| **Processing latency** (mean) | 5 to 22 ms | 9 to 16 ms |
+| **Centring error** (mean, detected frames) | 127 to 130 px | 95 to 112 px |
+| **Object found** (Orange / Soccer / Banana) | 55% / 72% / 11%* | 99% / 85% / 72% |
+
+\* the banana lab logs are mostly idle time with the banana out of view. Details and how these were measured: [Performance measurements](#performance-measurements).
 
 **Demo videos and photos:** see [Videos and photos](#videos-and-photos). The 5-minute presentation video (lab rig demo of all three objects, with the screen recording) is [here](https://drive.google.com/file/d/1DVsSshj7_ZNhqEsRD26wfBqMYU9KwelG/view?usp=drive_link); the home-built rig demo is [here](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link).
 
 ## Contents
 
-1. [Videos and photos](#videos-and-photos)
-2. [Quick start](#quick-start)
-3. [Design and architecture](#design-and-architecture)
-4. [Objects](#objects)
-5. [Control and serial communication](#control-and-serial-communication)
-6. [Safety and lost-object behaviour](#safety-and-lost-object-behaviour)
-7. [User interface](#user-interface)
-8. [Development and testing tools](#development-and-testing-tools)
-9. [Performance measurements](#performance-measurements)
-10. [The home-built rig](#the-home-built-rig)
-11. [Libraries used](#libraries-used)
-12. [Repository layout and git history](#repository-layout-and-git-history)
-13. [Known limitations](#known-limitations)
-14. [AI assistance declaration](#ai-assistance-declaration)
+1. 🎥 [Videos and photos](#videos-and-photos)
+2. 🚀 [Quick start](#quick-start)
+3. 🧩 [Design and architecture](#design-and-architecture)
+4. 🟠 [Objects](#objects)
+5. 🎛️ [Control and serial communication](#control-and-serial-communication)
+6. 🛡️ [Safety and lost-object behaviour](#safety-and-lost-object-behaviour)
+7. 🖥️ [User interface](#user-interface)
+8. 🧪 [Development and testing tools](#development-and-testing-tools)
+9. 📊 [Performance measurements](#performance-measurements)
+10. 🔧 [The home-built rig](#the-home-built-rig)
+11. 📚 [Libraries used](#libraries-used)
+12. 🗂️ [Repository layout and git history](#repository-layout-and-git-history)
+13. ⚠️ [Known limitations](#known-limitations)
+14. 🤖 [AI assistance declaration](#ai-assistance-declaration)
 
 ---
 
@@ -330,6 +359,9 @@ I built my own pan-tilt rig at home ([photo](https://drive.google.com/file/d/1lv
 Photo: [home-built rig](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7RBH7DVffRo/view?usp=drive_link). Demo: [home rig video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link).
 
 **Wiring and calibration (from the home-rig sketch, `Color_Tracking/Iteration_2/Calibrated Pan Tilt controller.ino`).** Pan servo on pin D9 and tilt servo on D10, servos on an external 5 V supply with a common ground. The sketch limits the servos to a calibrated range (pan 10 to 150 degrees, home 90; tilt 50 to 170 degrees, home 140) and inverts tilt. These values match my build.
+
+> [!IMPORTANT]
+> The home-rig sketch is **my own**, not the coursework firmware. The coursework firmware was **not modified**: the lab tests used it exactly as provided.
 
 **Firmware.** **The code for the home rig is the Arduino sketch `Color_Tracking/Iteration_2/Calibrated Pan Tilt controller.ino`.** It is my own sketch, written because the coursework firmware was written for the lab board. It accepts the same `pan tilt` lines (-1.0 to +1.0, `0 0` = home) and replies `OK`, so **the same Python program runs on both rigs without changes**. It is not the coursework firmware, and the coursework firmware was **not modified**: the lab tests used it exactly as provided.
 
