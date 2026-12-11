@@ -449,18 +449,23 @@ Claude, an AI assistant developed by Anthropic, was used as a supplementary deve
 The AI assistance was primarily used in the following areas:
 
 **1. Software Development Support**
+
 Claude assisted with writing, refining, and troubleshooting sections of the Python application, including the object-tracking functionality, CamShift and Kalman filter implementations, control loop, user interface, and recording, replay, and logging tools. It also helped implement additional features based on requirements I identified during physical testing, such as pan and tilt inversion controls, object-loss prediction and return-to-centre functionality, the Kalman prediction arrow, rig-disable functionality, and the on-screen title display.
 
 **2. Technical Troubleshooting and Explanations**
+
 Claude was used to assist with debugging based on issues I identified during testing and to explain technical concepts related to OpenCV, CamShift, and Kalman filtering. I evaluated the suggested solutions and verified the resulting behaviour on the physical rigs.
 
 **3. Data Analysis Assistance**
+
 Claude assisted in developing the log analysis script (`plot_log.py`) and processing the two laboratory test logs to produce the results table. The experimental data itself was generated through my own testing and recorded measurements.
 
 **4. Documentation and Review**
+
 Claude assisted in reviewing the project repository, preparing the README documentation based on my technical notes, experimental logs, and explanations, and editing the demonstration video thumbnail.
 
 **5. Automated Software Checks**
+
 Claude developed and executed additional automated checks using synthetic video and a simulated serial port within its own working environment. These checks did not involve either physical rig and are not included in the project repository.
 
 ### My Independent Work and Contributions
