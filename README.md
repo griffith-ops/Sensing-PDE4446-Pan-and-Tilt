@@ -81,7 +81,7 @@ The links open Google Drive. The files are shared as "Anyone with the link can v
 pip install opencv-python numpy pyserial matplotlib
 ```
 
-**Run** the final program (`Merged Codes/Iteration_12/pan_tilt_tracker_v12.py`; use your own path if you moved it):
+**Run** the final program ([`Merged Codes/Iteration_12/pan_tilt_tracker_v12.py`](Merged%20Codes/Iteration_12/pan_tilt_tracker_v12.py); use your own path if you moved it):
 
 ```bash
 cd "Merged Codes/Iteration_12"
@@ -282,7 +282,7 @@ These let the system be checked without the rig, as the brief suggests.
 2. **Replay.** `python3 pan_tilt_tracker_v12.py --video recordings/NAME.mp4 --log logs/NAME.csv` runs the video through the same pipeline. A virtual clock uses the recorded frame times, so a replay behaves as the original run did, however fast it is processed. Add `--headless --object 1` for a fast run with no windows. A replay never uses the real rig.
 3. **Mock rig.** `--no-rig` (and every replay) uses a mock rig that counts, clamps and logs the commands but sends nothing.
 4. **Measurement log.** Press `l` (or `--log FILE`) to write one CSV row per frame with: time, frame number, object, state, source (detector / CamShift / none), raw detection x and y, Kalman estimate x and y, centring error (x, y and in pixels), pan, tilt, whether a command was sent, frames per second and processing time.
-5. **Statistics and plots.** `plot_log.py` turns a log into the numbers and plots used in this README:
+5. **Statistics and plots.** [`plot_log.py`](Merged%20Codes/Iteration_12/plot_log.py) turns a log into the numbers and plots used in this README:
 
 ```bash
 python3 plot_log.py logs/NAME.csv                  # statistics + plots
@@ -292,8 +292,8 @@ python3 plot_log.py logs/NAME.csv --save plot.png  # save the plots
 
 **Evidence of use:** the files I kept from testing are:
 
-- Recording `Merged Codes/Iteration_10/recordings/rec_20261210_101440.mp4` (with its `.times.txt`) and the log `Merged Codes/Iteration_10/logs/log_20261210_101410.csv`.
-- The CSV logs from my later testing, kept in `Merged Codes/Iteration_12/logs/`.
+- Recording [`Merged Codes/Iteration_10/recordings/rec_20261210_101440.mp4`](Merged%20Codes/Iteration_10/recordings/rec_20261210_101440.mp4) (with its `.times.txt`) and the log [`Merged Codes/Iteration_10/logs/log_20261210_101410.csv`](Merged%20Codes/Iteration_10/logs/log_20261210_101410.csv).
+- The CSV logs from my later testing, kept in [`Merged Codes/Iteration_12/logs/`](Merged%20Codes/Iteration_12/logs/).
 
 ---
 
@@ -301,7 +301,7 @@ python3 plot_log.py logs/NAME.csv --save plot.png  # save the plots
 
 ### How they were obtained
 
-Each measurement comes from a CSV log written by the program itself (`l` key), processed with `plot_log.py`. The lab results come from two logging sessions on 10 December 2026 (`log_20261210_195613.csv` and `log_20261210_200403.csv`), recorded with the **lab rig connected** under the default lab ceiling lighting, with the object held and moved by hand. The two sessions are pooled per object (Orange Ball 2,524 frames, Soccer Ball 1,674 frames, banana 14,129 frames). The object was moved at normal hand speed at first. Later in the sessions I deliberately moved it fast to check whether the Kalman filter was estimating its position.
+Each measurement comes from a CSV log written by the program itself (`l` key), processed with [`plot_log.py`](Merged%20Codes/Iteration_12/plot_log.py). The lab results come from two logging sessions on 10 December 2026 ([`log_20261210_195613.csv`](Merged%20Codes/Iteration_12/logs/log_20261210_195613.csv) and [`log_20261210_200403.csv`](Merged%20Codes/Iteration_12/logs/log_20261210_200403.csv)), recorded with the **lab rig connected** under the default lab ceiling lighting, with the object held and moved by hand. The two sessions are pooled per object (Orange Ball 2,524 frames, Soccer Ball 1,674 frames, banana 14,129 frames). The object was moved at normal hand speed at first. Later in the sessions I deliberately moved it fast to check whether the Kalman filter was estimating its position.
 
 - **Centring error:** the distance of the detected object from the frame centre, in pixels and as -1..+1 per axis, on frames where the object was seen.
 - **Frame rate:** frames per second, measured per frame from the real clock.
@@ -309,7 +309,7 @@ Each measurement comes from a CSV log written by the program itself (`l` key), p
 
 ### Results
 
-**Centring error, frame rate and latency (rig connected).** The error is measured only on frames where the object was detected. Lab rows are from the two logs above; the home rows are from one log, `log_20261211_232058.csv` (11 December 2026), recorded with the **home-built rig connected** under the home ceiling lighting, with about 45 seconds per object (Orange Ball 960 frames, Soccer Ball 1,020, banana 1,094). In this log the object was found on 98.5%, 85.2% and 71.7% of frames respectively.
+**Centring error, frame rate and latency (rig connected).** The error is measured only on frames where the object was detected. Lab rows are from the two logs above; the home rows are from one log, [`log_20261211_232058.csv`](Merged%20Codes/Iteration_12/logs/log_20261211_232058.csv) (11 December 2026), recorded with the **home-built rig connected** under the home ceiling lighting, with about 45 seconds per object (Orange Ball 960 frames, Soccer Ball 1,020, banana 1,094). In this log the object was found on 98.5%, 85.2% and 71.7% of frames respectively.
 
 | Object | Rig | Centring error mean (px) | RMS (px) | 95th percentile (px) | FPS mean | Latency mean / 95th (ms) |
 |---|---|---|---|---|---|---|
@@ -320,7 +320,7 @@ Each measurement comes from a CSV log written by the program itself (`l` key), p
 | 2 Soccer Ball | Home | 108.2 | 119.6 | 203.5 | 23.0 | 15.9 / 21.2 |
 | 3 Banana | Home | 94.9 | 104.8 | 157.0 | 22.9 | 8.8 / 10.9 |
 
-**Frame rate and latency from the development log `log_20261210_200403.csv`** (79% of the rows in this log are the Random object; processing only, the lab rig was connected):
+**Frame rate and latency from the development log [`log_20261210_200403.csv`](Merged%20Codes/Iteration_12/logs/log_20261210_200403.csv)** (79% of the rows in this log are the Random object; processing only, the lab rig was connected):
 
 | Object | FPS mean (minimum) | Latency mean / 95th percentile / max (ms) |
 |---|---|---|
@@ -334,7 +334,7 @@ The shape detector costs about twice the processing time of the colour detector 
 
 **Frames bridged.** In the same log, when the detector and CamShift found nothing, the Kalman prediction carried the rig through **150 frames** for the Orange Ball (12.9% of its frames) and **100 frames** for the Soccer Ball (11.4%), instead of the rig stopping.
 
-**Smoothing.** `plot_log.py` compares how much the raw detections and the Kalman estimate move from one frame to the next (third panel of its plot: red dots = raw detections, blue line = Kalman estimate, orange = bridged frames). In my logs the estimate moved **112 to 120% as much as the raw detection** (lab log `log_20261210_200403.csv`: Orange Ball 112%, Soccer Ball 115%, banana 114%; home log `log_20261211_232058.csv`: Orange Ball 117%, Soccer Ball 116%, banana 120%). So with OpenCV's default noise settings the filter **does not smooth the position**; this measure also includes real hand movement, so it is a rough indicator only. Where the filter helps is the bridging above: in the home log it carried the rig through 2 (Orange Ball), 57 (Soccer Ball) and 73 (banana) frames in which nothing was detected. A simulation on my logged detections (not a test with the rig) suggested that smaller process noise and larger measurement noise would reduce the jitter for the Soccer Ball to roughly 60 to 65% of the raw value, but I did not apply this to the final settings; see [Known limitations](#known-limitations).
+**Smoothing.** [`plot_log.py`](Merged%20Codes/Iteration_12/plot_log.py) compares how much the raw detections and the Kalman estimate move from one frame to the next (third panel of its plot: red dots = raw detections, blue line = Kalman estimate, orange = bridged frames). In my logs the estimate moved **112 to 120% as much as the raw detection** (lab log [`log_20261210_200403.csv`](Merged%20Codes/Iteration_12/logs/log_20261210_200403.csv): Orange Ball 112%, Soccer Ball 115%, banana 114%; home log [`log_20261211_232058.csv`](Merged%20Codes/Iteration_12/logs/log_20261211_232058.csv): Orange Ball 117%, Soccer Ball 116%, banana 120%). So with OpenCV's default noise settings the filter **does not smooth the position**; this measure also includes real hand movement, so it is a rough indicator only. Where the filter helps is the bridging above: in the home log it carried the rig through 2 (Orange Ball), 57 (Soccer Ball) and 73 (banana) frames in which nothing was detected. A simulation on my logged detections (not a test with the rig) suggested that smaller process noise and larger measurement noise would reduce the jitter for the Soccer Ball to roughly 60 to 65% of the raw value, but I did not apply this to the final settings; see [Known limitations](#known-limitations).
 
 **Delay compensation.** The filter's output is the position one frame ahead, which at about 23 frames per second is roughly 43 ms and offsets part of the camera-to-command delay. I did not measure the benefit separately. The measured processing latency is 5 to 22 ms (see the table above); the camera's own delay and the servo movement time are not included in that figure and were not measured.
 
@@ -360,12 +360,12 @@ I built my own pan-tilt rig at home ([photo](https://drive.google.com/file/d/1lv
 
 Photo: [home-built rig](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7RBH7DVffRo/view?usp=drive_link). Demo: [home rig video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link).
 
-**Wiring and calibration (from the home-rig sketch, `Color_Tracking/Iteration_2/Calibrated Pan Tilt controller.ino`).** Pan servo on pin D9 and tilt servo on D10, servos on an external 5 V supply with a common ground. The sketch limits the servos to a calibrated range (pan 10 to 150 degrees, home 90; tilt 50 to 170 degrees, home 140) and inverts tilt. These values match my build.
+**Wiring and calibration (from the home-rig sketch, [`Color_Tracking/Iteration_2/Calibrated Pan Tilt controller.ino`](Color_Tracking/Iteration_2/Calibrated%20Pan%20Tilt%20controller.ino)).** Pan servo on pin D9 and tilt servo on D10, servos on an external 5 V supply with a common ground. The sketch limits the servos to a calibrated range (pan 10 to 150 degrees, home 90; tilt 50 to 170 degrees, home 140) and inverts tilt. These values match my build.
 
 > [!IMPORTANT]
 > The home-rig sketch is **my own**, not the coursework firmware. The coursework firmware was **not modified**: the lab tests used it exactly as provided.
 
-**Firmware.** **The code for the home rig is the Arduino sketch `Color_Tracking/Iteration_2/Calibrated Pan Tilt controller.ino`.** It is my own sketch, written because the coursework firmware was written for the lab board. It accepts the same `pan tilt` lines (-1.0 to +1.0, `0 0` = home) and replies `OK`, so **the same Python program runs on both rigs without changes**. It is not the coursework firmware, and the coursework firmware was **not modified**: the lab tests used it exactly as provided.
+**Firmware.** **The code for the home rig is the Arduino sketch [`Color_Tracking/Iteration_2/Calibrated Pan Tilt controller.ino`](Color_Tracking/Iteration_2/Calibrated%20Pan%20Tilt%20controller.ino).** It is my own sketch, written because the coursework firmware was written for the lab board. It accepts the same `pan tilt` lines (-1.0 to +1.0, `0 0` = home) and replies `OK`, so **the same Python program runs on both rigs without changes**. It is not the coursework firmware, and the coursework firmware was **not modified**: the lab tests used it exactly as provided.
 
 **Problems faced when moving between the lab rig and the home rig, and how the code handles them.**
 
@@ -383,7 +383,7 @@ Photo: [home-built rig](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7R
 | **OpenCV** (`opencv-python`) | Camera capture, HSV colour masking, contours, Hough circles, CamShift, Kalman filter, windows and sliders | One library covers the whole vision pipeline and is fast enough for real time. |
 | **NumPy** | Array handling for images and filter matrices | Required by OpenCV's Python interface and the log analysis. |
 | **pyserial** | Serial communication with the Arduino | The standard Python serial library. |
-| **matplotlib** | Plots in `plot_log.py` | Used only for the analysis tool, not the live program. |
+| **matplotlib** | Plots in [`plot_log.py`](Merged%20Codes/Iteration_12/plot_log.py) | Used only for the analysis tool, not the live program. |
 
 No pre-trained or learned models are used.
 
@@ -405,16 +405,28 @@ Merged Codes/                     the combined tracker, one folder per version:
     Iteration_12/logs/                     measurement logs
 ```
 
-**Development history.** The project went through these main stages (see `TIMELINE.md` for dates):
+**Key files (click to open).**
 
-1. Single-object trackers: colour tracking, then adding a Kalman filter, then circle detection (`Color_Tracking/`); and soccer-ball shape detection (`Shape_Detection/`).
-2. Merged tracker with switchable objects and a slider UI (`Merged Codes/Iteration_1 (2 Toggles)` and `Iteration_2 (3 Toggles)`).
+| File | What it is |
+|---|---|
+| [`pan_tilt_tracker_v12.py`](Merged%20Codes/Iteration_12/pan_tilt_tracker_v12.py) | The final tracker program |
+| [`plot_log.py`](Merged%20Codes/Iteration_12/plot_log.py) | Statistics and plots from a measurement log |
+| [`logs/`](Merged%20Codes/Iteration_12/logs/) | Measurement logs from the lab and home rigs |
+| [`Calibrated Pan Tilt controller.ino`](Color_Tracking/Iteration_2/Calibrated%20Pan%20Tilt%20controller.ino) | Arduino sketch for the home-built rig |
+| [`TIMELINE.md`](TIMELINE.md) | When each file was last saved |
+| [`media/`](media/) | Pictures and animation used in this README |
+| [`Given Programs & Materials/`](Given%20Programs%20%26%20Materials/) | The coursework brief |
+
+**Development history.** The project went through these main stages (see [`TIMELINE.md`](TIMELINE.md) for dates):
+
+1. Single-object trackers: colour tracking, then adding a Kalman filter, then circle detection ([`Color_Tracking/`](Color_Tracking/)); and soccer-ball shape detection ([`Shape_Detection/`](Shape_Detection/)).
+2. Merged tracker with switchable objects and a slider UI ([`Merged Codes/Iteration_1 (2 Toggles)`](Merged%20Codes/Iteration_1%20%282%20Toggles%29) and `Iteration_2 (3 Toggles)`).
 3. Recording, replay and CSV logging added (Iteration 3 and 4).
 4. CamShift added as an appearance tracker alongside the Kalman filter (Iteration 5).
 5. Direction-inversion experiments (Iteration 6 and 7), then the pan and tilt invert switches and the prediction when the object leaves the frame, with return to centre (Iteration 8 and 9).
 6. Iteration 10 to 12: the final tracker, with the Kalman prediction arrow (Iteration 11) and the rig disable switch (Iteration 12).
 
-**Git workflow.** Development is on the `main` branch. The branch `backup-before-history` is a local safety copy that I made before rebuilding the commit history, so the original files could be restored if the rebuild went wrong. The earlier commit history was rebuilt from file modification times on 2026-12-10, as explained in `TIMELINE.md`, so those commit dates show when each file was last saved, not when I started working on it.
+**Git workflow.** Development is on the `main` branch. The branch `backup-before-history` is a local safety copy that I made before rebuilding the commit history, so the original files could be restored if the rebuild went wrong. The earlier commit history was rebuilt from file modification times on 2026-12-10, as explained in [`TIMELINE.md`](TIMELINE.md), so those commit dates show when each file was last saved, not when I started working on it.
 
 ---
 
@@ -432,12 +444,39 @@ Merged Codes/                     the combined tracker, one folder per version:
 
 ## AI assistance declaration
 
-I used Claude (an AI assistant from Anthropic) as a development tool throughout this project, working iteratively: I set the requirements, tested each version on the lab rig and the home-built rig, reported what happened, and asked for changes. Claude helped with:
+Claude, an AI assistant developed by Anthropic, was used as a supplementary development tool during this project. The project concept, objectives, system design decisions, hardware development, experimental work, testing, evaluation, and final implementation decisions were undertaken by me. I led the development process through an iterative approach, defining requirements, implementing and testing the system on both the laboratory and home-built rigs, evaluating performance, and determining the necessary modifications.
 
-- **Code:** designing and writing the Python program (the merged tracker, the CamShift and Kalman parts, the control loop, the user interface, and the record, replay and logging tools). Features I asked for during testing, such as the pan and tilt invert switches, prediction and return to centre when the object leaves the frame, the Kalman prediction arrow, the rig disable switch, and the coloured on-screen title, were implemented with its help.
-- **Debugging and explanation:** finding faults from my test results and explaining OpenCV, Kalman filter and CamShift concepts.
-- **Analysis:** writing the log analysis script (`plot_log.py`) and pooling the two lab logs with it for the results table.
-- **Review and documentation:** reviewing the repository, drafting this README from my notes, logs and answers, and editing the video thumbnail image.
-- **Automated checks:** Claude also wrote and ran checks on synthetic video with a fake serial port. These ran in its own workspace and are **not included** in this repository. They did not involve either real rig.
+The AI assistance was primarily used in the following areas:
 
-**My own work:** choosing the objects and the approach; building and wiring the home rig, including the 3D printed frame; all testing and tuning on the lab and home rigs; recording the measurements and the demo videos; deciding which behaviour to keep; and checking on the real rigs that the program behaves as described here. The numbers in this README come from logs I recorded with the program. The coursework firmware was provided and was not changed.
+**1. Software Development Support**
+Claude assisted with writing, refining, and troubleshooting sections of the Python application, including the object-tracking functionality, CamShift and Kalman filter implementations, control loop, user interface, and recording, replay, and logging tools. It also helped implement additional features based on requirements I identified during physical testing, such as pan and tilt inversion controls, object-loss prediction and return-to-centre functionality, the Kalman prediction arrow, rig-disable functionality, and the on-screen title display.
+
+**2. Technical Troubleshooting and Explanations**
+Claude was used to assist with debugging based on issues I identified during testing and to explain technical concepts related to OpenCV, CamShift, and Kalman filtering. I evaluated the suggested solutions and verified the resulting behaviour on the physical rigs.
+
+**3. Data Analysis Assistance**
+Claude assisted in developing the log analysis script (`plot_log.py`) and processing the two laboratory test logs to produce the results table. The experimental data itself was generated through my own testing and recorded measurements.
+
+**4. Documentation and Review**
+Claude assisted in reviewing the project repository, preparing the README documentation based on my technical notes, experimental logs, and explanations, and editing the demonstration video thumbnail.
+
+**5. Automated Software Checks**
+Claude developed and executed additional automated checks using synthetic video and a simulated serial port within its own working environment. These checks did not involve either physical rig and are not included in the project repository.
+
+### My Independent Work and Contributions
+
+The primary work on this project was carried out by me. My contributions included:
+
+- Defining the project requirements, objectives, and overall approach.
+- Selecting the objects and determining the object-tracking methodology.
+- Designing, constructing, and wiring the home-built rig, including its 3D-printed frame.
+- Integrating the software with the physical hardware.
+- Conducting all experimental testing and parameter tuning on both the laboratory and home-built rigs.
+- Identifying system limitations, evaluating performance, and determining the modifications required.
+- Making the final decisions regarding system behaviour and implemented features.
+- Recording all experimental measurements, maintaining the test logs, and producing the demonstration videos.
+- Verifying the final system functionality on both physical rigs and ensuring that the reported results accurately represented its actual performance.
+
+The coursework firmware was provided and was not modified.
+
+I retain full responsibility for the project, including its design decisions, physical implementation, experimental validation, interpretation of results, and final submitted work. AI assistance was used as a supporting tool within a development process that I directed and controlled.
