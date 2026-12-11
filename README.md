@@ -7,24 +7,38 @@ A Python vision system that detects an object in a live camera feed and drives a
 - **Objects:** three switchable objects, found by colour, by shape, or by a user-tuned colour range (see [Objects](#objects)).
 - **Also built and tested on a second, home-built rig** (see [The home-built rig](#the-home-built-rig)).
 
-**Demo video (5 minutes, with voice-over):** **[FILL IN: link]**
-**Lab rig test video:** **[FILL IN: link]**   **Home rig video:** **[FILL IN: link]**
+**Demo videos and photos:** see [Videos and photos](#videos-and-photos). The 5-minute presentation video (lab rig demo of all three objects, with the screen recording) is [here](https://drive.google.com/drive/folders/1ied592Imccty5HonfgBRWZ-ZyEQcEAAI?usp=drive_link); the home-built rig demo is [here](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link).
 
 ## Contents
 
-1. [Quick start](#quick-start)
-2. [Design and architecture](#design-and-architecture)
-3. [Objects](#objects)
-4. [Control and serial communication](#control-and-serial-communication)
-5. [Safety and lost-object behaviour](#safety-and-lost-object-behaviour)
-6. [User interface](#user-interface)
-7. [Development and testing tools](#development-and-testing-tools)
-8. [Performance measurements](#performance-measurements)
-9. [The home-built rig](#the-home-built-rig)
-10. [Libraries used](#libraries-used)
-11. [Repository layout and git history](#repository-layout-and-git-history)
-12. [Known limitations](#known-limitations)
-13. [AI assistance declaration](#ai-assistance-declaration)
+1. [Videos and photos](#videos-and-photos)
+2. [Quick start](#quick-start)
+3. [Design and architecture](#design-and-architecture)
+4. [Objects](#objects)
+5. [Control and serial communication](#control-and-serial-communication)
+6. [Safety and lost-object behaviour](#safety-and-lost-object-behaviour)
+7. [User interface](#user-interface)
+8. [Development and testing tools](#development-and-testing-tools)
+9. [Performance measurements](#performance-measurements)
+10. [The home-built rig](#the-home-built-rig)
+11. [Libraries used](#libraries-used)
+12. [Repository layout and git history](#repository-layout-and-git-history)
+13. [Known limitations](#known-limitations)
+14. [AI assistance declaration](#ai-assistance-declaration)
+
+---
+
+## Videos and photos
+
+| What | Link |
+|---|---|
+| **5-minute presentation video: lab rig demo of all three objects, with the screen recording** (Google Drive folder) | [Open the folder](https://drive.google.com/drive/folders/1ied592Imccty5HonfgBRWZ-ZyEQcEAAI?usp=drive_link) |
+| **Home-built rig demo** (video) | [Watch](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link) |
+| **Home-built rig** (photo) | [View](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7RBH7DVffRo/view?usp=drive_link) |
+| **Object 1, the orange ball** (photo) | [View](https://drive.google.com/file/d/12qbFz6vQm7EewULzKH7gS4CFHP_1XgCz/view?usp=drive_link) |
+| **Object 2, the soccer ball** (photo) | [View](https://drive.google.com/file/d/1fbRcOzVgJ90ZRjvGpczs09eZ2ecNoyfg/view?usp=drive_link) |
+
+The links open Google Drive. The files are shared as "Anyone with the link can view".
 
 ---
 
@@ -121,11 +135,11 @@ All code is in one Python file with these parts:
 
 Three objects can be switched with keys `1`, `2`, `3` or the Object slider. Each has its own saved settings.
 
-| # | Name | Method | Brief's object |
+| # | Name | Method | Coursework object |
 |---|---|---|---|
-| 1 | Orange Ball | Colour (HSV range) | **[FILL IN: A or B]** |
-| 2 | Soccer Ball | Shape (circle + pentagon patches) | **[FILL IN: A or B]** |
-| 3 | Random (banana) | Colour, tuned live with the sliders | C (non-spherical) |
+| 1 | Orange Ball | Colour (HSV range) | Object 1 ([photo](https://drive.google.com/file/d/12qbFz6vQm7EewULzKH7gS4CFHP_1XgCz/view?usp=drive_link)) |
+| 2 | Soccer Ball | Shape (circle + pentagon patches) | Object 2 ([photo](https://drive.google.com/file/d/1fbRcOzVgJ90ZRjvGpczs09eZ2ecNoyfg/view?usp=drive_link)) |
+| 3 | Random (banana) | Colour, tuned live with the sliders | Object 3 (non-spherical) |
 
 ### Colour detection (Objects 1 and 3)
 
@@ -172,7 +186,7 @@ tilt = clamp(tilt + direction * kp * ey * dt)
 - `kp` is the per-object **gain** (slider `Gain x0.1`, so 8 means 0.8 rig units per second per unit of error).
 - `dt` is the real time between frames (capped at 0.1 s), so the movement speed does not depend on the frame rate.
 - A **deadzone** (slider, default 5% of the half-frame) stops the rig from moving while the object is already near the centre, which removes small oscillations.
-- Pan and tilt directions can be inverted (keys `p` and `t`, sliders, or `INVERT_PAN` / `INVERT_TILT` in the code). The code default is pan normal, tilt inverted. **[FILL IN: say which rig this default was set for, and what the other rig needed.]**
+- Pan and tilt directions can be inverted (keys `p` and `t`, sliders, or `INVERT_PAN` / `INVERT_TILT` in the code). The code default is pan normal, tilt inverted. The lab rig's tilt axis moves the opposite way to the home-built rig's, so these switches let the same program drive both (see [the home-built rig](#the-home-built-rig)). The code default (tilt inverted) was set for the home-built rig, so on the lab rig tilt is switched to normal.
 
 **Serial rules.**
 - Values are clamped to -1.0 .. +1.0 before sending.
@@ -298,9 +312,7 @@ The shape detector costs about twice the processing time of the colour detector 
 
 ## The home-built rig
 
-Only one pan-tilt rig is available in the lab, so I built my own at home to keep testing between lab sessions, and the system was tested on both.
-
-**[FILL IN: add photos and short descriptions. Suggested content:]**
+I built my own pan-tilt rig at home ([photo](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7RBH7DVffRo/view?usp=drive_link), [demo video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link)). **The reason was to test the code for versatility and redundancy.** Running the same program on a second, different rig shows that it does not depend on one particular set of hardware, and gives a backup for testing when the lab rig is not available. The system was tested on both rigs.
 
 | | Lab rig | Home-built rig |
 |---|---|---|
@@ -311,15 +323,18 @@ Only one pan-tilt rig is available in the lab, so I built my own at home to keep
 | Mounting / frame | **[FILL IN]** | **[FILL IN]** |
 | Lighting / room | **[FILL IN]** | **[FILL IN]** |
 
-**Build.** **[FILL IN: how you built it and why, the main steps, problems you solved. Link photos from `media/home_rig/`.]**
+**Build.** **[FILL IN: the main build steps and problems you solved.]** Photo: [home-built rig](https://drive.google.com/file/d/1lv_MpU7zySAUYT8RHi5mI7RBH7DVffRo/view?usp=drive_link). Demo: [home rig video](https://drive.google.com/file/d/1ErW44qN2H1tsnF6XxVF3M2oz0_Qrx62G/view?usp=drive_link).
 
 **Wiring and calibration (from `home_rig` sketch).** Pan servo on pin D9 and tilt servo on D10, servos on an external 5 V supply with a common ground. The sketch limits the servos to a calibrated range (pan 10 to 150 degrees, home 90; tilt 50 to 170 degrees, home 140) and inverts tilt. **[FILL IN: check these match your build.]**
 
 **Firmware.** The home rig runs my own sketch (`home_rig/` folder) because the coursework firmware was written for the lab board. It accepts the same `pan tilt` lines (-1.0 to +1.0, `0 0` = home) and replies `OK`, so **the same Python program runs on both rigs without changes**. It is not the coursework firmware, and the coursework firmware was **not modified**: the lab tests used it exactly as provided.
 
-**Differences between the rigs and how the code handled them.** **[FILL IN, only what really happened. For example: pan or tilt moved the opposite way, which is why there are invert switches (`p`, `t`); different speed or range, which is why each object has its own adjustable gain.]**
+**Problems faced when moving between the lab rig and the home rig, and how the code handles them.**
 
-**Results on both rigs.** See the measurement table above. **[FILL IN: a sentence on what the two rigs showed, and anything that worked on one but not the other.]**
+- **The tilt axis was inverted on the lab rig compared with the home rig.** The same command moved the camera up on one rig and down on the other, so the tracker drove the camera away from the object instead of towards it. The code default (tilt inverted) matches the home rig; the lab rig needs tilt switched to normal. I added an **invert toggle** for each axis (keys `p` and `t`, the `Invert pan` and `Invert tilt` sliders, or `INVERT_PAN` / `INVERT_TILT` in the code), so the same program works on both rigs without editing the code.
+- **The gain had to be re-tuned on the lab rig.** The two rigs have different servos, mounting and camera weight, so a gain that was steady on the home rig was too slow or too jumpy in the lab. I added a **gain slider** (`Gain x0.1`) so it can be adjusted while the program runs, and each object remembers its own gain between runs.
+
+**Results on both rigs.** See the [measurement table](#results). **[FILL IN: a sentence on what the two rigs showed, and anything that worked on one but not the other.]**
 
 ---
 
